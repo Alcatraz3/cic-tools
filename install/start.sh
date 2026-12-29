@@ -1,6 +1,6 @@
 #!/bin/ksh
 # run by the plugin at boot, starts the installed apps once the iDrive has settled
-# two unfinished starts or a crash report hold the apps off until install runs again
+# three unfinished starts or a crash report hold the apps off until install runs again
 PATH=$PATH:/proc/boot:/mnt/EFS_RO/bin:/mnt/EFS_RO/usr/bin:/mnt/EFS_RO/opt/bin
 export PATH
 R=${CICTOOLS_ROOT:-}
@@ -11,7 +11,7 @@ CORES=$R/mnt/hbdebug/core
 STICK_OFF=$R/fs/usb0/cic-tools-off
 HMI_WAIT=${HMI_WAIT:-120}
 SETTLE=${SETTLE:-30}
-GOOD_AFTER=${GOOD_AFTER:-60}
+GOOD_AFTER=${GOOD_AFTER:-10}
 POLL=5
 LOG_MAX=32768
 PAGE_TRIES=3
@@ -64,9 +64,13 @@ switched_off() {
 check_last_start() {
  [ -f "$STATE/starting" ] || return 0
  [ "$(cores)" = "$(cat "$STATE/cores" 2>/dev/null)" ] || hold "the iDrive wrote a crash report during the last start"
- [ -f "$STATE/retry" ] && hold "the last two starts did not finish"
- : > "$STATE/retry"
- say "the last start did not finish, trying once more"
+ tries=0
+ [ -f "$STATE/retry" ] && read tries < "$STATE/retry"
+ case "$tries" in '' | *[!0-9]*) tries=0 ;; esac
+ tries=$((tries + 1))
+ [ $tries -ge 3 ] && hold "the last three starts did not finish"
+ echo $tries > "$STATE/retry"
+ say "the last start did not finish, trying again"
 }
 
 # the plugin uses up a try at every start
