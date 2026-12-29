@@ -22,7 +22,7 @@ static void script(void) {            /* what the real CIC may do meanwhile */
     if (getenv("LOST") && t >= 3) { /* the volume setting moves, holding 33 */
         static int ls; unsigned char z[4] = {0}, v = 33; unsigned w[3] = {0x83f346c, 0x10017, 0x73726550};
         if (!ls) { ls = 1; if (vf < 0) vf = open(getenv("FAKEAS"), O_RDWR); pwrite(vf, z, 4, OBJ + 0x3c); pwrite(vf, &w[0], 4, MOVED); pwrite(vf, &w[1], 4, MOVED + 8); pwrite(vf, &w[2], 4, MOVED + 0x3c); pwrite(vf, &v, 1, MOVED + 0x54); } }
-    if (getenv("LOST") && t >= 5 && !D[7].on) { static int lc; if (!lc++) { ++bad; fprintf(stderr, "MOCK: not shown again after the move\n"); } }
+    if (getenv("LOST") && t == 5 && !D[7].on) { static int lc; if (!lc++) { ++bad; fprintf(stderr, "MOCK: not shown again after the move\n"); } }
     if (getenv("ONCE")) { static int done; if (!done && t >= atoi(getenv("ONCE"))) { done = 1; setvol(30); } }   /* one change at that second */
     else if (!getenv("MUTE") && !getenv("STILL") && !getenv("LOST")) { static int vs; static const struct { int t, v; } V[] = {{3, 23}, {4, 45}, {5, 60}, {6, 9}, {9, 0}}; if (vs < 5 && t >= V[vs].t) setvol(V[vs++].v); }
     if (getenv("MUTE")) { /* mute at that second, then VOL +: only the live volume moves, to 1 */

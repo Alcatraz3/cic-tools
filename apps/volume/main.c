@@ -568,6 +568,9 @@ static void watch_layers(void *disp, const char *ownfile, int value, long t) /* 
                 LOG("%5ld s layer %d: somebody else uses it now, letting go\n", t, i);
                 drop();
                 L[i].last = s;
+                /* we raised it: put it back, or its new user covers the BMW menus */
+                if (home >= 0) LOG("layer %d: back in place, result %d\n", i, move_to(disp, i, home));
+                home = -1;
                 if (value >= 0) claim_next(disp, value);
                 save_own(ownfile);
             } else if (s.on != visible) {
